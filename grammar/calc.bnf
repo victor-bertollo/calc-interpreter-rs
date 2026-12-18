@@ -1,0 +1,14 @@
+<Program> ::= <Stmt> ";" <Program> | Epsilon
+<Stmt>    ::= "let" Ident "=" <Expr> | "print" "(" <Expr> ")" | <Expr>
+
+<Expr>     ::= <Term> <ExprTail>
+<ExprTail> ::= "+" <Term> <ExprTail> | "-" <Term> <ExprTail> | Epsilon
+
+<Term>     ::= <Unary> <TermTail>
+<TermTail> ::= "*" <Unary> <TermTail> | "/" <Unary> <TermTail> | Epsilon
+
+<Unary> ::= "+" <Unary> | "-" <Unary> | <Primary>
+<Primary>  ::= Number | Ident <CallTail> | "(" <Expr> ")"
+<CallTail> ::= "(" <Args> ")" | Epsilon
+<Args>     ::= <Expr> <ArgsTail> | Epsilon
+<ArgsTail> ::= "," <Expr> <ArgsTail> | Epsilon
