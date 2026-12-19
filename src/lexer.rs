@@ -1,6 +1,11 @@
+use crate::consts::{LET_IDENT, PRINT_IDENT};
+
 #[derive(Debug, PartialEq)]
 pub enum TokenKind {
     Number(f64),
+    Ident(String),
+    Let,
+    Print,
     Plus,
     Minus,
     Mul,
@@ -73,11 +78,31 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
                 start,
                 end,
             });
-
             continue;
         }
 
         if ch.is_whitespace() {
+            continue;
+        }
+
+        if ch.is_ascii_alphabetic() || ch == '_' {
+            while matches!(chars.peek(), Some((_, next)) if next.is_ascii_alphanumeric() || *next == '_')
+            {
+                if chars.next().is_none() {
+                    return Err(ErrSourceTokenize::CharParsing);
+                };
+            }
+
+            let end = chars.peek().map_or(source.len(), |&(index, _)| index);
+            let text = &source[start..end];
+
+            let kind = match text {
+                LET_IDENT => TokenKind::Let,
+                PRINT_IDENT => TokenKind::Print,
+                _ => TokenKind::Ident(text.to_owned()),
+            };
+
+            tokens.push(Token { kind, start, end });
             continue;
         }
 
@@ -196,5 +221,110 @@ mod tests {
         ];
 
         assert_eq!(&tokens, expected);
+    }
+
+    #[test]
+    fn correct_let_and_print_parsing() {
+        let tokens = tokenize_source("let a = 1.5; print(-a);").unwrap();
+        let expected = &[
+            Token {
+                kind: TokenKind::Let,
+                start: 0,
+                end: 3,
+            },
+            Token {
+                kind: TokenKind::Ident("a".to_owned()),
+                start: 4,
+                end: 5,
+            },
+            Token {
+                kind: TokenKind::Eq,
+                start: 6,
+                end: 7,
+            },
+            Token {
+                kind: TokenKind::Number(1.5),
+                start: 8,
+                end: 11,
+            },
+            Token {
+                kind: TokenKind::Semi,
+                start: 11,
+                end: 12,
+            },
+            Token {
+                kind: TokenKind::Print,
+                start: 13,
+                end: 18,
+            },
+            Token {
+                kind: TokenKind::LParen,
+                start: 18,
+                end: 19,
+            },
+            Token {
+                kind: TokenKind::Minus,
+                start: 19,
+                end: 20,
+            },
+            Token {
+                kind: TokenKind::Ident("a".to_owned()),
+                start: 20,
+                end: 21,
+            },
+            Token {
+                kind: TokenKind::RParen,
+                start: 21,
+                end: 22,
+            },
+            Token {
+                kind: TokenKind::Semi,
+                start: 22,
+                end: 23,
+            },
+            Token {
+                kind: TokenKind::EOF,
+                start: 23,
+                end: 23,
+            },
+        ];
+
+        assert_eq!(&tokens, expected);
+    }
+
+    #[test]
+    fn correct_identifier_parsing() {
+        let tokens = tokenize_source("let_x print2 min").unwrap();
+        let expected = &[
+            Token {
+                kind: TokenKind::Ident("let_x".to_owned()),
+                start: 0,
+                end: 5,
+            },
+            Token {
+                kind: TokenKind::Ident("print2".to_owned()),
+                start: 6,
+                end: 12,
+            },
+            Token {
+                kind: TokenKind::Ident("min".to_owned()),
+                start: 13,
+                end: 16,
+            },
+            Token {
+                kind: TokenKind::EOF,
+                start: 16,
+                end: 16,
+            },
+        ];
+
+        assert_eq!(&tokens, expected);
+    }
+
+    #[test]
+    fn reject_number_without_fractional_digits() {
+        let result = tokenize_source("1 + 12.;").unwrap_err();
+
+        assert_eq!(result, ErrSourceTokenize::NumberParsing(4));
     }
 }

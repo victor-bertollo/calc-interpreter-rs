@@ -1,3 +1,4 @@
+mod consts;
 mod lexer;
 
 fn main() {
