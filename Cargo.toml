@@ -7,3 +7,5 @@ edition = "2024"
 members = ["ll1-macro"]
 
 [dependencies]
+ll1-macro = { path = "ll1-macro" }
+with_builtin_macros = "0.1"

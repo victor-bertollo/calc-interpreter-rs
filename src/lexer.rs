@@ -25,6 +25,27 @@ pub struct Token {
     end: usize,
 }
 
+impl Token {
+    pub(crate) fn terminal_name(&self) -> &'static str {
+        match &self.kind {
+            TokenKind::Number(_) => "Number",
+            TokenKind::Ident(_) => "Ident",
+            TokenKind::Let => "\"let\"",
+            TokenKind::Print => "\"print\"",
+            TokenKind::Plus => "\"+\"",
+            TokenKind::Minus => "\"-\"",
+            TokenKind::Mul => "\"*\"",
+            TokenKind::Div => "\"/\"",
+            TokenKind::LParen => "\"(\"",
+            TokenKind::RParen => "\")\"",
+            TokenKind::Comma => "\",\"",
+            TokenKind::Eq => "\"=\"",
+            TokenKind::Semi => "\";\"",
+            TokenKind::EOF => "$",
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub enum SourceTokenizeError {
     CharParsing,
@@ -137,6 +158,41 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, SourceTokenizeError> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn correct_terminal_names() {
+        let tokens = tokenize_source("let x = -(1 + 2) * 3 / 4; print(min(x, 5));").unwrap();
+        let terminals: Vec<_> = tokens.iter().map(Token::terminal_name).collect();
+        let expected = [
+            "\"let\"",
+            "Ident",
+            "\"=\"",
+            "\"-\"",
+            "\"(\"",
+            "Number",
+            "\"+\"",
+            "Number",
+            "\")\"",
+            "\"*\"",
+            "Number",
+            "\"/\"",
+            "Number",
+            "\";\"",
+            "\"print\"",
+            "\"(\"",
+            "Ident",
+            "\"(\"",
+            "Ident",
+            "\",\"",
+            "Number",
+            "\")\"",
+            "\")\"",
+            "\";\"",
+            "$",
+        ];
+
+        assert_eq!(terminals, expected);
+    }
 
     #[test]
     fn correct_tokenization() {
