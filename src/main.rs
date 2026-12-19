@@ -1,3 +1,4 @@
+mod ast;
 mod consts;
 mod grammar;
 mod lexer;

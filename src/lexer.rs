@@ -28,6 +28,10 @@ pub struct Token {
 }
 
 impl Token {
+    pub(crate) fn kind(&self) -> &TokenKind {
+        &self.kind
+    }
+
     pub(crate) fn span(&self) -> Range<usize> {
         self.start..self.end
     }
