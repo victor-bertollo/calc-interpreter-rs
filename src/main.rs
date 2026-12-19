@@ -1,4 +1,5 @@
 mod consts;
+mod grammar;
 mod lexer;
 
 fn main() {
