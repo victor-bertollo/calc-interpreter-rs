@@ -45,7 +45,7 @@ pub fn ll1(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     quote! {
         pub(crate) const PRODUCTIONS: &[&[&str]] = &[#(#productions),*];
 
-        fn lookup(nonterminal: &str, lookahead: &str) -> Option<usize> {
+        pub(crate) fn lookup(nonterminal: &str, lookahead: &str) -> Option<usize> {
             match (nonterminal, lookahead) {
                 #(#arms,)*
                 _ => None,
