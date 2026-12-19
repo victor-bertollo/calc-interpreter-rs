@@ -26,14 +26,14 @@ pub struct Token {
 }
 
 #[derive(Debug, PartialEq)]
-pub enum ErrSourceTokenize {
+pub enum SourceTokenizeError {
     CharParsing,
     NumberParsing(usize),
     NonFiniteNumber(usize),
     UnrecognizedChar(usize),
 }
 
-pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
+pub fn tokenize_source(source: &str) -> Result<Vec<Token>, SourceTokenizeError> {
     let mut tokens: Vec<Token> = Vec::new();
     let mut chars = source.char_indices().peekable();
 
@@ -44,12 +44,12 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
 
             while matches!(chars.peek(), Some((_, next)) if next.is_ascii_digit() || *next == '.') {
                 let Some((_, next_ch)) = chars.next() else {
-                    return Err(ErrSourceTokenize::CharParsing);
+                    return Err(SourceTokenizeError::CharParsing);
                 };
 
                 if next_ch == '.' {
                     if dot {
-                        return Err(ErrSourceTokenize::NumberParsing(start));
+                        return Err(SourceTokenizeError::NumberParsing(start));
                     }
 
                     dot = true;
@@ -59,7 +59,7 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
             }
 
             if last_ch == '.' {
-                return Err(ErrSourceTokenize::NumberParsing(start));
+                return Err(SourceTokenizeError::NumberParsing(start));
             }
 
             let end = chars.peek().map_or(source.len(), |&(index, _)| index);
@@ -67,10 +67,10 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
 
             let number = text
                 .parse::<f64>()
-                .map_err(|_| ErrSourceTokenize::NumberParsing(start))?;
+                .map_err(|_| SourceTokenizeError::NumberParsing(start))?;
 
             if !number.is_finite() {
-                return Err(ErrSourceTokenize::NonFiniteNumber(start));
+                return Err(SourceTokenizeError::NonFiniteNumber(start));
             }
 
             tokens.push(Token {
@@ -89,7 +89,7 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
             while matches!(chars.peek(), Some((_, next)) if next.is_ascii_alphanumeric() || *next == '_')
             {
                 if chars.next().is_none() {
-                    return Err(ErrSourceTokenize::CharParsing);
+                    return Err(SourceTokenizeError::CharParsing);
                 };
             }
 
@@ -116,7 +116,7 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
             ',' => TokenKind::Comma,
             '=' => TokenKind::Eq,
             ';' => TokenKind::Semi,
-            _ => return Err(ErrSourceTokenize::UnrecognizedChar(start)),
+            _ => return Err(SourceTokenizeError::UnrecognizedChar(start)),
         };
 
         tokens.push(Token {
@@ -196,7 +196,7 @@ mod tests {
         let source = "9".repeat(400);
         let result = tokenize_source(&source).unwrap_err();
 
-        assert_eq!(result, ErrSourceTokenize::NonFiniteNumber(0));
+        assert_eq!(result, SourceTokenizeError::NonFiniteNumber(0));
     }
 
     #[test]
@@ -325,6 +325,6 @@ mod tests {
     fn reject_number_without_fractional_digits() {
         let result = tokenize_source("1 + 12.;").unwrap_err();
 
-        assert_eq!(result, ErrSourceTokenize::NumberParsing(4));
+        assert_eq!(result, SourceTokenizeError::NumberParsing(4));
     }
 }
