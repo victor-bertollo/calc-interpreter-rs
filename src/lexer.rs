@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use crate::consts::{LET_IDENT, PRINT_IDENT};
 
 #[derive(Debug, PartialEq)]
@@ -26,6 +28,10 @@ pub struct Token {
 }
 
 impl Token {
+    pub(crate) fn span(&self) -> Range<usize> {
+        self.start..self.end
+    }
+
     pub(crate) fn terminal_name(&self) -> &'static str {
         match &self.kind {
             TokenKind::Number(_) => "Number",
