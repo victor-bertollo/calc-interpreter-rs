@@ -5,3 +5,7 @@ version = 4
 [[package]]
 name = "cals-interpreter-rs"
 version = "0.1.0"
+
+[[package]]
+name = "ll1-macro"
+version = "0.1.0"
