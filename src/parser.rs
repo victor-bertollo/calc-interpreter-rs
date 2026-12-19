@@ -4,7 +4,7 @@ use crate::ast::{BinaryOp, Expr, ExprId, ExprKind, Identifier, Program, Stmt, Un
 use crate::grammar::{PRODUCTIONS, lookup};
 use crate::lexer::{Token, TokenKind};
 
-const MAX_EXPRESSION_NESTING: usize = 256;
+const MAX_EXPRESSION_NESTING: usize = 128;
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum ParseError {
