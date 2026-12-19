@@ -2,6 +2,13 @@
 pub enum TokenKind {
     Number(f64),
     Plus,
+    Minus,
+    Mul,
+    Div,
+    LParen,
+    RParen,
+    Comma,
+    Eq,
     Semi,
     EOF,
 }
@@ -76,6 +83,13 @@ pub fn tokenize_source(source: &str) -> Result<Vec<Token>, ErrSourceTokenize> {
 
         let kind = match ch {
             '+' => TokenKind::Plus,
+            '-' => TokenKind::Minus,
+            '*' => TokenKind::Mul,
+            '/' => TokenKind::Div,
+            '(' => TokenKind::LParen,
+            ')' => TokenKind::RParen,
+            ',' => TokenKind::Comma,
+            '=' => TokenKind::Eq,
             ';' => TokenKind::Semi,
             _ => return Err(ErrSourceTokenize::UnrecognizedChar(start)),
         };
@@ -158,5 +172,29 @@ mod tests {
         let result = tokenize_source(&source).unwrap_err();
 
         assert_eq!(result, ErrSourceTokenize::NonFiniteNumber(0));
+    }
+
+    #[test]
+    fn correct_sign_parsing() {
+        let tokens = tokenize_source("-1.5").unwrap();
+        let expected = &[
+            Token {
+                kind: TokenKind::Minus,
+                start: 0,
+                end: 1,
+            },
+            Token {
+                kind: TokenKind::Number(1.5),
+                start: 1,
+                end: 4,
+            },
+            Token {
+                kind: TokenKind::EOF,
+                start: 4,
+                end: 4,
+            },
+        ];
+
+        assert_eq!(&tokens, expected);
     }
 }
