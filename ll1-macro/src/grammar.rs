@@ -72,6 +72,12 @@ impl Grammar {
         Ok(table)
     }
 
+    pub(crate) fn production_rhs(&self) -> impl Iterator<Item = &[String]> {
+        self.productions
+            .iter()
+            .map(|production| production.rhs.as_slice())
+    }
+
     fn nullable_nonterminals(&self) -> HashSet<&str> {
         let mut nullable = HashSet::new();
 
@@ -200,7 +206,7 @@ pub enum GrammarParsingError {
     UndefinedNonterminal(String),
 }
 
-fn parse_grammar(source: &str) -> Result<Grammar, GrammarParsingError> {
+pub(crate) fn parse_grammar(source: &str) -> Result<Grammar, GrammarParsingError> {
     let mut grammar_start_found = false;
     let mut nonterminals = HashSet::new();
     let mut productions = Vec::new();
